@@ -5,7 +5,7 @@
       "id": 1,
       "eval_name": "discovery-no-theme",
       "prompt": "make me another playlist with new stuff, i've been scrobbling for years so you should have plenty to work with",
-      "expected_output": "Discovery mode, path B. First line states the mode and the cluster tags taken from the user's own recent listening. No question asked. Every artist has userplaycount 0 for artist and track. Table lists artist, track, similar user artist, global listeners. Playlist created with generate_playlist and saved with save_to_library, with a note that Spotify generated it and the content is unverified. Likes check is the only question.",
+      "expected_output": "Discovery mode, path B. First line states the mode and the cluster tags taken from the user's own recent listening. No question asked. Every artist is absent from the user's ListenBrainz history by matching key and by MBID. Table lists artist, track, similar user artist, global listeners. Playlist written with spotify.py fill and reported from the readback. Likes check is the only question.",
       "files": []
     },
     {
@@ -19,7 +19,7 @@
       "id": 3,
       "eval_name": "loved-comfort",
       "prompt": "rough week, need something cozy tonight. only things I already love, nothing new please",
-      "expected_output": "Loved mode. The word 'cozy' is treated as a Last.fm tag, pool limited to artists above the loved threshold or self-reported likes. No newness check, no similarity search for new artists. Table lists artist, track, user's plays. Playlist created and saved. No multi-part questionnaire.",
+      "expected_output": "Loved mode. The word 'cozy' is not a populated tag, so up to three of the user's own tags that express it are chosen and named, pool limited to artists above the loved threshold or self-reported likes. No newness check, no similarity search for new artists. Table lists artist, track, user's plays. Playlist created and saved. No multi-part questionnaire.",
       "files": []
     }
   ]

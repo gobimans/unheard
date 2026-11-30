@@ -17,7 +17,7 @@ Setup, once:
   Alternative: export SPOTIFY_ACCESS_TOKEN=... (a token you already have; expires in an hour).
 
 Usage:
-  python3 unheard/scripts/lastfm.py discover --store DIR --needed 24 > result.json
+  python3 unheard/scripts/listenbrainz.py discover --store DIR --needed 24 > result.json
   python3 contrib/spotify_export.py --store DIR --name "Unheard 2026-10" --input result.json
   # or pipe:  ... discover ... | python3 contrib/spotify_export.py --store DIR --name "Unheard"
   Add --dry-run to see what would be matched without creating anything.
@@ -49,7 +49,7 @@ BATCH = 100
 
 
 def norm(name):
-    """Same normalisation as lastfm.py: lowercase, no diacritics, no feat./ft./& tail, no leading 'the '."""
+    """Same normalisation as listenbrainz.py: lowercase, no diacritics, no feat./ft./& tail, no leading 'the '."""
     n = unicodedata.normalize("NFKD", name.casefold())
     n = "".join(c for c in n if not unicodedata.combining(c))
     n = re.sub(r"\s*(feat\.|ft\.|&).*$", "", n).strip()
@@ -195,8 +195,8 @@ class Spotify:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--name", required=True, help="playlist name")
-    p.add_argument("--description", default="Made with Unheard from my Last.fm history")
-    p.add_argument("--input", help="JSON file from lastfm.py (default: stdin)")
+    p.add_argument("--description", default="Made with Unheard from my listening history")
+    p.add_argument("--input", help="JSON file from listenbrainz.py (default: stdin)")
     p.add_argument("--store", default=".", help="folder for spotify_token.json")
     p.add_argument("--public", action="store_true")
     p.add_argument("--dry-run", action="store_true", help="match tracks, create nothing")
