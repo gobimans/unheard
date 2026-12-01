@@ -1,8 +1,10 @@
 # Unheard
 
-A Claude skill that finds artists you have never played, using your own Last.fm history instead of Spotify's recommendations.
+A Claude skill that finds artists you have never played, using your own listening history instead of Spotify's recommendations.
 
-Spotify recommends what it thinks you like. After years of scrobbling that mostly means more of what you already know. Unheard reads your whole Last.fm history, takes the artists you actually play, looks at who is similar, and throws out everyone you have ever scrobbled. Each remaining artist and track is checked once more for zero plays before it reaches you.
+Spotify recommends what it thinks you like. After years of scrobbling that mostly means more of what you already know. Unheard reads your whole history on [ListenBrainz](https://listenbrainz.org), takes the artists you actually play, looks at who is similar, and throws out everyone you have ever played. Each remaining artist is checked once more against your full history before it reaches you.
+
+**Moved off Last.fm.** From 1 December 2026 the Last.fm API only works with a paid Pro subscription. Unheard now runs entirely on ListenBrainz, the free and open listening service of the MetaBrainz Foundation. You can keep scrobbling to Last.fm as before; ListenBrainz imports your Last.fm history and keeps it in sync, or records your Spotify plays directly.
 
 ## What you can ask
 
@@ -12,11 +14,11 @@ Spotify recommends what it thinks you like. After years of scrobbling that mostl
 - "A cozy playlist, only stuff I already love." A mood playlist from your own favourites.
 - "My top artists by year." Statistics from your history.
 
-You get a table: artist, track, which of your artists it is similar to, and how many listeners it has on Last.fm. If Spotify is connected, Claude also creates the playlist in your Spotify library.
+You get a table: artist, track, which of your artists it is similar to, and how many listeners it has on ListenBrainz. If Spotify is connected, Claude also creates the playlist in your Spotify library.
 
 ## Setup
 
-You need a Last.fm account with some listening history. Spotify is optional.
+You need a ListenBrainz account with some listening history (free; your Last.fm history can be imported). Spotify is optional.
 
 ### Step 1. Turn on code execution in Claude
 
@@ -43,37 +45,28 @@ Without Spotify you still get the list of artists and tracks. With it, Claude al
 
 Spotify's playlist generator needs a Spotify Premium account.
 
-### Step 4. Get your Last.fm API key
+### Step 4. Put your history on ListenBrainz and copy your token
 
-This is a free key that lets the script read your listening history. It cannot post anything or change your account.
-
-1. Log in at [last.fm](https://www.last.fm).
-2. Open [last.fm/api/account/create](https://www.last.fm/api/account/create).
-3. Fill in the form:
-   - **Contact email:** your email.
-   - **Application name:** anything, for example `Unheard`.
-   - **Application description:** anything, for example `personal playlists`.
-   - **Callback URL** and **Application homepage:** leave empty.
-4. Press **Submit**.
-5. The next page shows two values: **API key** and **Shared secret**. You need only the **API key**. It is 32 letters and digits.
-
-Lost it? Your keys are listed at [last.fm/api/accounts](https://www.last.fm/api/accounts).
-
-Your **username** is the name at the end of your profile address: last.fm/user/**yourname**.
+1. Create an account at [listenbrainz.org](https://listenbrainz.org). It signs you in with a free MusicBrainz account.
+2. Open **Settings → Connect services**.
+   - Years of Last.fm scrobbles? Connect **Last.FM** with your username. ListenBrainz copies the whole history and keeps adding new scrobbles. A long history can take a few hours to arrive.
+   - Listen in Spotify? Connect **Spotify** to record new plays directly.
+   - Connect only one of the two for new listening, otherwise every play is counted twice.
+3. Open **Settings → User settings** ([listenbrainz.org/settings](https://listenbrainz.org/settings)) and copy your **User token**. It is 36 letters, digits and dashes. Keep it private.
 
 ### Step 5. Ask for music
 
 Start a new chat and write something like "find me something new to listen to".
 
-The first time, Claude asks for your username and API key. Paste them in. Claude checks them, then downloads your history. A long history takes a few minutes, and only the first time. After that it remembers you.
+The first time, Claude asks for your ListenBrainz token. Paste it in. Claude checks it, then asks ListenBrainz for a copy of your history. A long history takes a few minutes, and only the first time. After that it remembers you.
 
 ## If something goes wrong
 
-- **"This is not an API key."** You probably copied the Shared secret. Copy the line labelled API key.
-- **"User not found."** Check the spelling of your username in your profile address.
-- **"Your history is hidden."** On last.fm open Settings → Privacy and turn off the option that hides your recent listening.
-- **"Last.fm cannot be reached."** The place where Claude runs code has no internet access to Last.fm. This depends on your Claude plan and settings. Use Claude Code (below) instead.
-- **Claude doesn't use the skill.** Mention Last.fm or your scrobbles in the message, or check that the skill is turned on in Customize → Skills.
+- **"This is not a user token."** Copy the line labelled User token in ListenBrainz settings.
+- **"ListenBrainz does not recognise the token."** It may have been reset. Copy it again from [listenbrainz.org/settings](https://listenbrainz.org/settings).
+- **"No listens yet."** Your import is probably still running. Wait until the listen count on your ListenBrainz profile stops growing.
+- **"ListenBrainz cannot be reached."** The place where Claude runs code has no internet access to ListenBrainz. This depends on your Claude plan and settings. Use Claude Code (below) instead.
+- **Claude doesn't use the skill.** Mention ListenBrainz, Last.fm or your listening history in the message, or check that the skill is turned on in Customize → Skills.
 
 ## Claude Code
 
@@ -84,11 +77,10 @@ git clone https://github.com/gobimans/unheard
 cp -r unheard/unheard ~/.claude/skills/
 ```
 
-Then ask Claude for music as in Step 5. You can also put the credentials in your environment instead of pasting them in chat:
+Then ask Claude for music as in Step 5. You can also put the token in your environment instead of pasting it in chat:
 
 ```
-export LASTFM_API_KEY=your_key
-export LASTFM_USER=your_username
+export LISTENBRAINZ_TOKEN=your_token
 ```
 
 ## Exact Spotify playlists
@@ -105,7 +97,7 @@ Spotify's rules for such apps: the owner needs Premium, up to 5 users, and the a
 Running locally in Claude Code with a browser on the same machine? `contrib/spotify_export.py` does the same from a terminal:
 
 ```
-python3 unheard/scripts/lastfm.py discover --store DIR --needed 24 | python3 contrib/spotify_export.py --store DIR --name "Unheard"
+python3 unheard/scripts/listenbrainz.py discover --store DIR --needed 24 | python3 contrib/spotify_export.py --store DIR --name "Unheard"
 ```
 
 ## Tests
@@ -116,15 +108,16 @@ python3 -m unittest discover -s tests -v
 
 ## Good to know
 
-- **Last.fm only sees scrobbles.** If you listened to an artist in Spotify without scrobbling, the skill thinks you never heard them. Tell Claude which artists you already knew and they are excluded next time.
+- **ListenBrainz only sees what reaches it.** If you heard an artist somewhere that is not connected, the skill thinks you never heard them. Tell Claude which artists you already knew and they are excluded next time.
 - **Tracks missing from Spotify.** Some artists Unheard finds are not on Spotify. The skill then takes another track by the same artist or a reserve artist that passed the same checks, and lists every such swap under the table.
-- **Where your data goes.** Your history is saved as files in a folder named `unheard` (in your connected cloud drive or on your computer, if Claude has access to one), so it is not downloaded again each time. Nothing is sent anywhere except Last.fm and, for playlists, Spotify.
-- **Tested** on one account with 19 years of history (about 17,700 artists). Accounts with fewer than 100 artists get a simpler mode with a warning.
+- **Where your data goes.** Your history is saved as files in a folder named `unheard` (in your connected cloud drive or on your computer, if Claude has access to one), so it is not downloaded again each time. Nothing is sent anywhere except ListenBrainz and, for playlists, Spotify.
+- **Where the data comes from.** Your listens, MusicBrainz tags, popularity counts and the similar-artists dataset, all from ListenBrainz. Popularity counts are ListenBrainz users, a smaller number than Last.fm listeners used to show.
+- **Tested** on one account with 19 years of history (about 166,000 listens and 17,900 artists). Accounts with fewer than 100 artists get a simpler mode with a warning.
 
 ## Files
 
 - `unheard/SKILL.md`: the instructions Claude follows.
-- `unheard/scripts/lastfm.py`: the Last.fm script (no extra packages needed).
+- `unheard/scripts/listenbrainz.py`: the ListenBrainz script (no extra packages needed).
 - `unheard/scripts/spotify.py`: writes exact playlists through your own Spotify app.
 - `unheard/evals/evals.json`: test prompts used to check the skill.
 - `unheard.zip`: the same folder, packed for uploading to Claude.
